@@ -8,6 +8,11 @@ const int CELL_HEIGHT = 8;
 const int LCD_WIDTH = 16 * 5;
 const int LCD_HEIGHT = 2 * 8;
 
+// The pixels will be scaled, ill call the measurements "grid"
+// If a cell on the grid is lit on, it will be drawn using a 4 pixel square
+const int GRID_WIDTH = LCD_WIDTH / 2;
+const int GRID_HEIGHT = LCD_HEIGHT / 2;
+
 // PINS
 const int LEFT = 1; // turns the snake to the left
 const int RIGHT = 2; // turns the snake to the right
@@ -30,7 +35,7 @@ enum class Direction {Up , Right, Down, Left};
 
 class Snake {
   private:
-    Position pos = {LCD_WIDTH / 2, LCD_HEIGHT / 2}; // Starts at center
+    Position pos = {GRID_WIDTH / 2, GRID_HEIGHT / 2}; // Starts at center
     int speed = 1;
     Direction dir;
     int length;
@@ -45,36 +50,20 @@ class Snake {
     void lookRight() {
       switch (this->dir)
       {
-      case Direction::Left:
-        this->dir = Direction::Up;
-        break;
-      case Direction::Up:
-        this->dir = Direction::Right;
-        break;
-      case Direction::Right:
-        this->dir = Direction::Down;
-        break;
-      case Direction::Down:
-        this->dir = Direction::Left;
-        break;
+      case Direction::Left: this->dir = Direction::Up; break;
+      case Direction::Up: this->dir = Direction::Right; break;
+      case Direction::Right: this->dir = Direction::Down; break;
+      case Direction::Down: this->dir = Direction::Left; break;
       }
     }
 
     void lookLeft() {
       switch (this->dir)
       {
-      case Direction::Left:
-        this->dir = Direction::Down;
-        break;
-      case Direction::Down:
-        this->dir = Direction::Right;
-        break;
-      case Direction::Right:
-        this->dir = Direction::Up;
-        break;
-      case Direction::Up:
-        this->dir = Direction::Left;
-        break;
+      case Direction::Left: this->dir = Direction::Down; break;
+      case Direction::Down: this->dir = Direction::Right; break;
+      case Direction::Right: this->dir = Direction::Up; break;
+      case Direction::Up: this->dir = Direction::Left; break;
       };
 
     }
@@ -86,28 +75,12 @@ class Snake {
     void move() {
       switch (dir)
       {
-        case Direction::Up: this->pos.y = (pos.y != LCD_HEIGHT) ? pos.y+1 : 1; break;
-        case Direction::Right: this->pos.x = (pos.x != LCD_WIDTH) ? pos.x+1 : 1; break;
-        case Direction::Down: this->pos.y = (pos.y != 1) ? pos.y-1 : LCD_HEIGHT; break;
-        case Direction::Left: this->pos.x = (pos.x != 1) ? pos.x-1 : LCD_WIDTH; break;
+        case Direction::Up: this->pos.y = (pos.y != GRID_HEIGHT) ? pos.y+1 : 1; break;
+        case Direction::Right: this->pos.x = (pos.x != GRID_WIDTH) ? pos.x+1 : 1; break;
+        case Direction::Down: this->pos.y = (pos.y != 1) ? pos.y-1 : GRID_HEIGHT; break;
+        case Direction::Left: this->pos.x = (pos.x != 1) ? pos.x-1 : GRID_WIDTH; break;
         default: Serial.println("uh oh"); break;
       }
-    }
-};
-
-// Apple
-class Apple {
-  private:
-    Position pos;
-  public:
-    Apple() {
-      const int x = esp_random() % LCD_WIDTH;
-      const int y = esp_random() & LCD_HEIGHT;
-      this->pos = {x, y};
-    }
-
-    const Position& getPosition() const {
-        return this->pos;
     }
 };
 
