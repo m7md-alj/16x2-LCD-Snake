@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <LiquidCrystal_I2C.h>
 #include <random>
+#include <unordered_map>
 
 // LCD constants
 const int ROWS = 2;
@@ -10,12 +11,16 @@ const int CELL_HEIGHT = 8;
 const int LCD_WIDTH = COLS * 5;
 const int LCD_HEIGHT = ROWS * 8;
 
-typedef unsigned char cell[CELL_HEIGHT];
 
-// The pixels will be scaled, ill call the measurements "grid"
-// If a cell on the grid is lit on, it will be drawn using a 4 pixel square
-const int GRID_WIDTH = LCD_WIDTH / 2;
-const int GRID_HEIGHT = LCD_HEIGHT / 2;
+enum class Cell {
+  Empty,
+  Full,
+  Apple,
+};
+// In a function that draws later, it maps each value of the enum to the array
+uint8_t empty[8] = {0b00000, 0b00000, 0b0000, 0b0000, 0b0000, 0b0000, 0b0000, 0b0000};
+uint8_t full[8] = {0b11111, 0b11111, 0b11111, 0b11111, 0b11111, 0b11111, 0b11111, 0b11111};
+uint8_t apple[8] = {0b00000, 0b01110, 0b01110, 0b01110, 0b01110, 0b01110, 0b01110, 0b0000};
 
 // PINS
 const int LEFT = 1; // turns the snake to the left
@@ -39,7 +44,7 @@ enum class Direction {Up , Right, Down, Left};
 
 class Snake {
   private:
-    Position pos = {GRID_WIDTH / 2, GRID_HEIGHT / 2}; // Starts at center
+    Position pos = {COLS / 2, ROWS / 1}; // Starts at center
     int speed = 1;
     Direction dir;
     int length;
@@ -79,10 +84,10 @@ class Snake {
     void move() {
       switch (dir)
       {
-        case Direction::Up: this->pos.y = (pos.y != GRID_HEIGHT) ? pos.y+1 : 1; break;
-        case Direction::Right: this->pos.x = (pos.x != GRID_WIDTH) ? pos.x+1 : 1; break;
-        case Direction::Down: this->pos.y = (pos.y != 1) ? pos.y-1 : GRID_HEIGHT; break;
-        case Direction::Left: this->pos.x = (pos.x != 1) ? pos.x-1 : GRID_WIDTH; break;
+        case Direction::Up: this->pos.y = (pos.y != ROWS) ? pos.y+1 : 1; break;
+        case Direction::Right: this->pos.x = (pos.x != COLS) ? pos.x+1 : 1; break;
+        case Direction::Down: this->pos.y = (pos.y != 1) ? pos.y-1 : ROWS; break;
+        case Direction::Left: this->pos.x = (pos.x != 1) ? pos.x-1 : COLS; break;
         default: Serial.println("uh oh"); break;
       }
     }
@@ -90,15 +95,26 @@ class Snake {
 
 Snake BelovedSnake;
 
-void draw(cell cells[ROWS][COLS]) {
+void draw(Cell cells[ROWS][COLS]) {
+
+  lcd.createChar(0, empty);
+  lcd.createChar(1, full);
+  lcd.createChar(2, apple);
+
   for (int i = 0; i < ROWS; i++) {
-    for (int j = 0; j < COLS; j++) {
-      lcd.createChar(0, cells[i][j]);
+    for (int j = 0; j < COLS; j++) { 
       lcd.setCursor(j,i);
-      lcd.write(byte(0));
+      switch (cells[i][j])
+      {
+        case Cell::Empty:lcd.write(0);break;
+        case Cell::Full:lcd.write(1);break;
+        case Cell::Apple:lcd.write(2);break;
+      }
     }
   }
 }
+
+Cell pixels[ROWS][COLS] = {};
 
 void setup() {
   Serial.begin(115200);
@@ -111,18 +127,13 @@ void setup() {
   lcd.init();
   lcd.backlight();
 
-  // Test code
-  cell pixels[2][16] = {};
-  for (int i = 0; i < 2; i++) {
-    for (int j = 0; j < 16; j++) {
-      for (int k = 0; k < 8; k++){
-        pixels[i][j][k] = (k == 7 || k == 0) ? 0b11111 : 0b10001;
-      }
-    }
+  // test code
+  for (int j = 0; j < 16; j++) {
+      pixels[0][j] = Cell::Full;
+      pixels[1][j] = Cell::Apple;
   }
   draw(pixels);
 }
 
 void loop() {
-  // Test code
 }
