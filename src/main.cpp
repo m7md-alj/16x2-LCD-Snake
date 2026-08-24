@@ -26,16 +26,21 @@ struct Position {
   int y; // dictates rows
 };
 
-enum Direction {Up , Right, Down, Left};
+enum class Direction {Up , Right, Down, Left};
 
 class Snake {
   private:
     Position pos = {LCD_WIDTH / 2, LCD_HEIGHT / 2}; // Starts at center
-    Direction dir = Direction::Right; // Default starting direction
     int speed = 1;
+    Direction dir;
     int length;
   public:
+    static const Direction DEFAULT_DIRECTION = Direction::Right;
     static constexpr int DEFAULT_LENGTH = 4;
+
+    Snake() {
+      dir = DEFAULT_DIRECTION;
+    }
 
     void lookRight() {
       switch (this->dir)
@@ -70,6 +75,22 @@ class Snake {
       case Direction::Up:
         this->dir = Direction::Left;
         break;
+      };
+
+    }
+
+    Position getPosition() {
+      return this->pos;
+    }
+
+    void move() {
+      switch (dir)
+      {
+        case Direction::Up: this->pos.y = (pos.y != LCD_HEIGHT) ? pos.y+1 : 1; break;
+        case Direction::Right: this->pos.x = (pos.x != LCD_WIDTH) ? pos.x+1 : 1; break;
+        case Direction::Down: this->pos.y = (pos.y != 1) ? pos.y-1 : LCD_HEIGHT; break;
+        case Direction::Left: this->pos.x = (pos.x != 1) ? pos.x-1 : LCD_WIDTH; break;
+        default: Serial.println("uh oh"); break;
       }
     }
 };
@@ -105,4 +126,14 @@ void setup() {
 }
 
 void loop() {
+  // Test code
+  for (int j = 0; j < 4; j++) {
+    for (int i = 0; i < 100; i++) {
+      BelovedSnake.move();
+      auto pos = BelovedSnake.getPosition();
+      Serial.printf("(%i, %i)\n", pos.x, pos.y);
+      delay(50);
+    }
+    BelovedSnake.lookRight();
+  }
 }
