@@ -10,16 +10,12 @@ const int CELL_HEIGHT = 8;
 const int LCD_WIDTH = COLS * 5;
 const int LCD_HEIGHT = ROWS * 8;
 
-
 enum class Cell {
-  Empty,
+  Empty = 0,
   Full,
   Apple,
 };
 // In a function that draws later, it maps each value of the enum to the array
-uint8_t empty[8] = {0b00000, 0b00000, 0b0000, 0b0000, 0b0000, 0b0000, 0b0000, 0b0000};
-uint8_t full[8] = {0b11111, 0b11111, 0b11111, 0b11111, 0b11111, 0b11111, 0b11111, 0b11111};
-uint8_t apple[8] = {0b00000, 0b01110, 0b01110, 0b01110, 0b01110, 0b01110, 0b01110, 0b0000};
 
 // PINS
 const int LEFT = 1; // turns the snake to the left
@@ -95,20 +91,10 @@ class Snake {
 Snake BelovedSnake;
 
 void draw(Cell cells[ROWS][COLS]) {
-
-  lcd.createChar(0, empty);
-  lcd.createChar(1, full);
-  lcd.createChar(2, apple);
-
   for (int i = 0; i < ROWS; i++) {
     for (int j = 0; j < COLS; j++) { 
       lcd.setCursor(j,i);
-      switch (cells[i][j])
-      {
-        case Cell::Empty:lcd.write(0);break;
-        case Cell::Full:lcd.write(1);break;
-        case Cell::Apple:lcd.write(2);break;
-      }
+      lcd.write(byte(cells[i][j]));
     }
   }
 }
@@ -125,6 +111,14 @@ void setup() {
 
   lcd.init();
   lcd.backlight();
+
+  uint8_t empty[8] = {0b00000, 0b00000, 0b0000, 0b0000, 0b0000, 0b0000, 0b0000, 0b0000};
+  uint8_t full[8] = {0b11111, 0b11111, 0b11111, 0b11111, 0b11111, 0b11111, 0b11111, 0b11111};
+  uint8_t apple[8] = {0b00000, 0b01110, 0b01110, 0b01110, 0b01110, 0b01110, 0b01110, 0b0000};
+
+  lcd.createChar(byte(Cell::Empty), empty);
+  lcd.createChar(byte(Cell::Full), full);
+  lcd.createChar(byte(Cell::Apple), apple);
 
   // test code
   for (int j = 0; j < 16; j++) {
