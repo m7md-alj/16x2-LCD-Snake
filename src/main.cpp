@@ -39,7 +39,7 @@ enum class Direction {Up , Right, Down, Left};
 
 class Snake {
   private:
-    Position pos = {COLS / 2, ROWS / 1}; // Starts at center
+    Position pos = {COLS / 2, ROWS / 2}; // Starts at center
     int speed = 1;
     Direction dir;
     int length;
@@ -79,10 +79,10 @@ class Snake {
     void move() {
       switch (dir)
       {
-        case Direction::Up: this->pos.y = (pos.y != ROWS) ? pos.y+1 : 1; break;
+        case Direction::Up:    this->pos.y = (pos.y != ROWS) ? pos.y+1 : 1; break;
         case Direction::Right: this->pos.x = (pos.x != COLS) ? pos.x+1 : 1; break;
-        case Direction::Down: this->pos.y = (pos.y != 1) ? pos.y-1 : ROWS; break;
-        case Direction::Left: this->pos.x = (pos.x != 1) ? pos.x-1 : COLS; break;
+        case Direction::Down:  this->pos.y = (pos.y != 1) ? pos.y-1 : ROWS; break;
+        case Direction::Left:  this->pos.x = (pos.x != 1) ? pos.x-1 : COLS; break;
         default: Serial.println("uh oh"); break;
       }
     }
