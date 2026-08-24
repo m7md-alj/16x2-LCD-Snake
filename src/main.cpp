@@ -3,10 +3,14 @@
 #include <random>
 
 // LCD constants
+const int ROWS = 2;
+const int COLS = 16;
 const int CELL_WIDTH = 5;
 const int CELL_HEIGHT = 8;
-const int LCD_WIDTH = 16 * 5;
-const int LCD_HEIGHT = 2 * 8;
+const int LCD_WIDTH = COLS * 5;
+const int LCD_HEIGHT = ROWS * 8;
+
+typedef unsigned char cell[CELL_HEIGHT];
 
 // The pixels will be scaled, ill call the measurements "grid"
 // If a cell on the grid is lit on, it will be drawn using a 4 pixel square
@@ -86,6 +90,16 @@ class Snake {
 
 Snake BelovedSnake;
 
+void draw(cell cells[ROWS][COLS]) {
+  for (int i = 0; i < ROWS; i++) {
+    for (int j = 0; j < COLS; j++) {
+      lcd.createChar(0, cells[i][j]);
+      lcd.setCursor(j,i);
+      lcd.write(byte(0));
+    }
+  }
+}
+
 void setup() {
   Serial.begin(115200);
   Wire.begin(LCD_SDA, LCD_SCL);
@@ -96,17 +110,19 @@ void setup() {
 
   lcd.init();
   lcd.backlight();
+
+  // Test code
+  cell pixels[2][16] = {};
+  for (int i = 0; i < 2; i++) {
+    for (int j = 0; j < 16; j++) {
+      for (int k = 0; k < 8; k++){
+        pixels[i][j][k] = (k == 7 || k == 0) ? 0b11111 : 0b10001;
+      }
+    }
+  }
+  draw(pixels);
 }
 
 void loop() {
   // Test code
-  for (int j = 0; j < 4; j++) {
-    for (int i = 0; i < 100; i++) {
-      BelovedSnake.move();
-      auto pos = BelovedSnake.getPosition();
-      Serial.printf("(%i, %i)\n", pos.x, pos.y);
-      delay(50);
-    }
-    BelovedSnake.lookRight();
-  }
 }
