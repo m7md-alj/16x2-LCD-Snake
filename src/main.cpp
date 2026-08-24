@@ -91,14 +91,44 @@ class Snake {
 Snake BelovedSnake;
 
 void draw(cell cells[ROWS][COLS]) {
+  int cycle = 1;
+  // A cycle basically uses up all 8 memory slots of the LCD, after drawing the saved slots
+  // It overwrites the old ones with new ones and keeps on drawing them instead
+  // there are 4 cycles because the lcd has 32 cells, devide that by 8 (maximum saves), you have 4
+
   for (int i = 0; i < ROWS; i++) {
-    for (int j = 0; j < COLS; j++) {
-      lcd.createChar(0, cells[i][j]);
-      lcd.setCursor(j,i);
-      lcd.write(byte(0));
+    for (int placeholder = 0; placeholder < 2; placeholder++) { // repeat this to accumulate cycles
+      for (int j = 0; j < COLS/2; j++) { 
+        //                     ^cols devided by 2 so it gives us 8, 8 is the maximum, j
+        //                      is now used as the memory slot
+        int positionalJ = (cycle == 2 || cycle == 4) ? j + 8 : j; /*
+          because j now acts as a memory slot we need a way to get the position of the actual cells
+          so by adding 8 to j if its the second or 4th cycle (after cycle 1 and 2 the cursor reaches
+          half of the screen) we can set the array element this way
+        */
+        lcd.createChar(j, cells[i][positionalJ]);
+        //             ^ j here acts like the memoy slot
+        lcd.setCursor(positionalJ,i);
+        lcd.write(byte(j));
+        //             ^ same thing here
+
+        Serial.printf("pos J: %i, J: %i, I: %i, cycle: %i\n", positionalJ, j, i, cycle);
+        delay(500);
+      }
+      cycle++;
     }
   }
+  
+  // if this works I am the smarted person ever its 11:37 AM
+  // 11:40 AM: it didnt, ill try seeing if the passing is correct using prints
+  // 11:50 AM: cells matrix works 100% as intended, the problem still lies within the
+  //           stupid memory thing oh my god
+  // 12:08 PM: Positoinal J now works exactly as intended but my solution doesnt seem to be woking
+  // 12:14 PM: I think ive hit the limit, this way of making the game is OFFICIALLY disontinued :((
+  //           Meaning its going to be less cool
 }
+
+cell pixels[2][16] = {};
 
 void setup() {
   Serial.begin(115200);
@@ -111,18 +141,17 @@ void setup() {
   lcd.init();
   lcd.backlight();
 
-  // Test code
-  cell pixels[2][16] = {};
-  for (int i = 0; i < 2; i++) {
-    for (int j = 0; j < 16; j++) {
-      for (int k = 0; k < 8; k++){
-        pixels[i][j][k] = (k == 7 || k == 0) ? 0b11111 : 0b10001;
-      }
+  // test code
+  for (int j = 0; j < 16; j++) {
+    for (int k = 0; k < 8; k++){
+      pixels[0][j][k] = 0b11111;
+      pixels[1][j][k] = 0b10001;
     }
   }
-  draw(pixels);
 }
 
 void loop() {
   // Test code
+  draw(pixels);
+  delay(1000);
 }
