@@ -1,7 +1,6 @@
 #include <Arduino.h>
 #include <LiquidCrystal_I2C.h>
 #include <random>
-#include <unordered_map>
 
 // LCD constants
 const int ROWS = 2;
